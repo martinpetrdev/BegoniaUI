@@ -1,0 +1,30 @@
+.idea/begoniaUI.iml
+  h_e494102df73193 5
+.idea/jsonSchemas.xml
+  h_e494102df73193 1-25
+.idea/mise.xml
+  h_e494102df73193 1-6
+app.go
+  h_e494102df73193 1-38
+go.mod
+  h_e494102df73193 1-15
+go.sum
+  h_e494102df73193 1-18
+mise.toml
+  h_e494102df73193 1-7
+playground/main.go
+  h_e494102df73193 1-75
+window.go
+  h_e494102df73193 1-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d94234a0388b347526e4d14f75d25858e6b4674e7602ea2fd666d3e88d461f5a",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
