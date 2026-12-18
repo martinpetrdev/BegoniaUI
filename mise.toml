@@ -1,0 +1,7 @@
+[tasks.playground]
+description = "Runs the playground project"
+env = {
+    "CGO_ENABLED" = "0",
+    "GOFLAGS" = "${GOFLAGS:-} -tags=gpui_prebuilt"
+}
+run = ["go run ./playground"]
