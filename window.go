@@ -21,15 +21,16 @@ type Window struct {
 	options    *WindowOptions
 	gpuiWindow *client.Window
 	root       View
-	clicks     map[uint64]func() // element id -> closure from the latest render
-	handlers   map[uint64]uint64 // element id -> gpui handler id
-	live       map[uint64]bool   // element ids with a click handler in the latest render
+	events     map[uint64]func(*client.Event) // element id -> closure from the latest render
+	handlers   map[uint64]uint64              // element id -> gpui handler id
+	inputs     map[uint64]*scene.InputState   // element id -> native text field state
+	live       map[uint64]bool                // element ids with a handler in the latest render
 }
 
 func (A *App) NewWindow(options WindowOptions, root View) (*Window, error) {
 	window := &Window{
 		app: A, options: &options, root: root,
-		clicks: map[uint64]func(){}, handlers: map[uint64]uint64{},
+		events: map[uint64]func(*client.Event){}, handlers: map[uint64]uint64{}, inputs: map[uint64]*scene.InputState{},
 	}
 
 	gpuiWindow, err := A.client.OpenWindow(A.context, client.WindowOptions{
@@ -60,7 +61,8 @@ func (W *Window) build() *scene.Node {
 			W.app.client.RemoveHandler(handler)
 
 			delete(W.handlers, id)
-			delete(W.clicks, id)
+			delete(W.events, id)
+			delete(W.inputs, id)
 		}
 	}
 
@@ -71,7 +73,9 @@ func (W *Window) lower(element *Element, parent uint64, index int) *scene.Node {
 	id := elementID(parent, index, element.key)
 	var node *scene.Node
 
-	if element.text != nil {
+	if element.input != nil {
+		node = W.lowerInput(id, element.input)
+	} else if element.text != nil {
 		node = scene.Text(id, *element.text)
 	} else {
 		children := make([]*scene.Node, 0, len(element.children))
@@ -89,24 +93,50 @@ func (W *Window) lower(element *Element, parent uint64, index int) *scene.Node {
 		node = tw.MustCompile(element.class).Apply(node)
 	}
 
-	if element.onClick != nil {
-		node.OnClick(W.clickHandler(id, element.onClick))
+	if element.onClick != nil && element.input == nil {
+		onClick := element.onClick
+		node.OnClick(W.handler(id, func(*client.Event) { onClick() }))
 	}
 
 	return node
 }
 
-func (W *Window) clickHandler(id uint64, function func()) uint64 {
-	W.clicks[id] = function
+// lowerInput keeps the native field's state per element. A value that differs
+// from the last one the field reported is a Go-side edit and resets the field.
+func (W *Window) lowerInput(id uint64, input *input) *scene.Node {
+	state := W.inputs[id]
+	if state == nil {
+		state = &scene.InputState{}
+		W.inputs[id] = state
+	}
+
+	if state.Value != input.value {
+		state.Reset(input.value)
+	}
+
+	handler := W.handler(id, func(event *client.Event) {
+		if state.Accept(event.GetTextChanged()) && input.onChange != nil {
+			input.onChange(state.Value)
+		}
+	})
+
+	return scene.TextInput(id, *state, scene.TextInputOptions{Placeholder: input.placeholder, OnChange: handler})
+}
+
+// handler routes the element's gpui events to function from the latest render,
+// then re-renders. The gpui handler is registered once per element id.
+func (W *Window) handler(id uint64, function func(*client.Event)) uint64 {
+	W.events[id] = function
 	W.live[id] = true
 
 	if handler, ok := W.handlers[id]; ok {
 		return handler
 	}
 
-	handler := W.app.client.OnClick(func(context.Context, *client.Event) error {
-		if function := W.clicks[id]; function != nil {
-			function()
+	// gpui's OnClick and OnTextChange register handlers identically.
+	handler := W.app.client.OnClick(func(_ context.Context, event *client.Event) error {
+		if function := W.events[id]; function != nil {
+			function(event)
 		}
 
 		return W.Refresh()

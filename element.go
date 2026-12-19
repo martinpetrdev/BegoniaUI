@@ -11,7 +11,14 @@ type Element struct {
 	class    string
 	key      string
 	onClick  func()
+	input    *input
 	children []*Element
+}
+
+type input struct {
+	value       string
+	onChange    func(string)
+	placeholder string
 }
 
 // Div builds a container. nil children are skipped, so conditional children
@@ -22,6 +29,22 @@ func Div(children ...*Element) *Element {
 
 func Text(s string) *Element {
 	return &Element{text: &s}
+}
+
+// Input builds a single-line text field showing value. Each edit calls
+// onChange, then re-renders the window; the field always shows the value of
+// the latest render, so onChange must store the new text for it to stick.
+func Input(value string, onChange func(string)) *Element {
+	return &Element{input: &input{value: value, onChange: onChange}}
+}
+
+// Placeholder sets the hint shown in an empty Input.
+func (E *Element) Placeholder(placeholder string) *Element {
+	if E.input != nil {
+		E.input.placeholder = placeholder
+	}
+
+	return E
 }
 
 // Class appends Tailwind classes.

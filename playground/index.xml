@@ -1,0 +1,6 @@
+<Div className="size-full bg-zinc-500">
+    <Text>Greeter</Text>
+    <Input placeholder="Enter your name" value="{Name}" />
+    <Button onClick="Submit">Submit</Button>
+    <Text>{Greeting}</Text>
+</Div>

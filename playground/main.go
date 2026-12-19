@@ -7,17 +7,21 @@ import (
 	_ "github.com/martinpetrdev/BegoniaUI/components" // registers <Button>
 )
 
-//go:embed index.html
+//go:embed index.xml
 var markup string
 
-type Counter struct {
-	Count int
+type Greeter struct {
+	Name     string
+	Greeting string
 }
 
-func (C *Counter) Increment() { C.Count++ }
+func (G *Greeter) Submit() {
+	G.Greeting = "Hola " + G.Name
+	G.Name = ""
+}
 
 func main() {
-	view, err := begonia.Markup(markup, &Counter{})
+	view, err := begonia.Markup(markup, &Greeter{})
 	if err != nil {
 		panic(err)
 	}
