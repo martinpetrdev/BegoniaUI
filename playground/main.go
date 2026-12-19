@@ -19,7 +19,7 @@ func (c *Counter) Render() *begonia.Element {
 }
 
 func main() {
-	err := begonia.RunApp(func(app *begonia.App) error {
+	err := begonia.RunApp(begonia.AppOptions{ID: "dev.begonia.Playground"}, func(app *begonia.App) error {
 		_, err := app.NewWindow(begonia.WindowOptions{
 			Title:  "Begonia test",
 			Width:  600,

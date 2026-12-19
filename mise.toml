@@ -1,7 +1,16 @@
+[tasks.gpui]
+description = "Clones (if missing) and builds the forked gpui-go native library"
+run = [
+    "test -d gpui-go || git clone https://github.com/martinpetrdev/gpui-go.git gpui-go",
+    "make -C gpui-go native-lib",
+]
+
 [tasks.playground]
 description = "Runs the playground project"
+depends = ["gpui"]
 env = {
-    "CGO_ENABLED" = "0",
-    "GOFLAGS" = "${GOFLAGS:-} -tags=gpui_prebuilt"
+    "CGO_ENABLED" = "1",
+    "CGO_LDFLAGS" = "-L{{config_root}}/gpui-go/target/release -lgpui_go_native",
+    "GOFLAGS" = "${GOFLAGS:-} -tags=gpui,sable_extern_lib,sable_portable"
 }
 run = ["go run ./playground"]

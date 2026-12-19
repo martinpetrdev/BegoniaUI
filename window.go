@@ -36,6 +36,7 @@ func (A *App) NewWindow(options WindowOptions, root View) (*Window, error) {
 		Title:  options.Title,
 		Width:  float32(options.Width),
 		Height: float32(options.Height),
+		AppID:  A.options.ID,
 	}, window.build())
 	if err != nil {
 		return nil, err
