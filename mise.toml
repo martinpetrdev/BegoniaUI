@@ -14,3 +14,13 @@ env = {
     "GOFLAGS" = "${GOFLAGS:-} -tags=gpui,sable_extern_lib,sable_portable"
 }
 run = ["go run ./playground"]
+
+[tasks.build-playground]
+description = "Builds the playground project"
+depends = ["gpui"]
+env = {
+    "CGO_ENABLED" = "1",
+    "CGO_LDFLAGS" = "-L{{config_root}}/gpui-go/target/release -lgpui_go_native",
+    "GOFLAGS" = "${GOFLAGS:-} -tags=gpui,sable_extern_lib,sable_portable"
+}
+run = ["go build -o ./build/playground ./playground"]

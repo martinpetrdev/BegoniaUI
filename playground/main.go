@@ -1,30 +1,33 @@
 package main
 
 import (
-	"strconv"
+	_ "embed"
 
 	begonia "github.com/martinpetrdev/BegoniaUI"
-	"github.com/martinpetrdev/BegoniaUI/components"
+	_ "github.com/martinpetrdev/BegoniaUI/components" // registers <Button>
 )
 
+//go:embed index.html
+var markup string
+
 type Counter struct {
-	count int
+	Count int
 }
 
-func (c *Counter) Render() *begonia.Element {
-	return begonia.Div(
-		begonia.Text("Count: "+strconv.Itoa(c.count)),
-		components.Button("Increment", func() { c.count++ }),
-	).Class("size-full flex flex-col items-center justify-center gap-4 bg-zinc-950 text-zinc-50")
-}
+func (C *Counter) Increment() { C.Count++ }
 
 func main() {
-	err := begonia.RunApp(begonia.AppOptions{ID: "dev.begonia.Playground"}, func(app *begonia.App) error {
+	view, err := begonia.Markup(markup, &Counter{})
+	if err != nil {
+		panic(err)
+	}
+
+	err = begonia.RunApp(begonia.AppOptions{ID: "dev.begonia.Playground"}, func(app *begonia.App) error {
 		_, err := app.NewWindow(begonia.WindowOptions{
 			Title:  "Begonia test",
 			Width:  600,
 			Height: 400,
-		}, &Counter{})
+		}, view)
 
 		return err
 	})
