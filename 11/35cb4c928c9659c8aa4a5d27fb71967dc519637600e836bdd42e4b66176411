@@ -1,0 +1,34 @@
+mise.toml
+  s_45797f34e469af::t_3a0a4a9ccb4537 2-6,13
+  s_45797f34e469af::t_5d3eb338318867 1,7,10,12,14,16
+playground/main.go
+  s_45797f34e469af::t_fd316d7b545295 22
+.gitignore
+  s_45797f34e469af::t_950edf71c228b8 1
+window.go
+  s_45797f34e469af::t_b7c5fb0461ea5e 39
+app.go
+  s_45797f34e469af::t_fd316d7b545295 10-15,17,22,27
+go.mod
+  s_45797f34e469af::t_950edf71c228b8 18
+  s_45797f34e469af::t_fd316d7b545295 17
+  s_45797f34e469af::t_6f6ad1c21effc8 5-6
+go.sum
+  s_45797f34e469af::t_a0689b73160eec 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1135cb4c928c9659c8aa4a5d27fb71967dc519637600e836bdd42e4b66176411",
+  "prompts": {},
+  "sessions": {
+    "s_45797f34e469af": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46c6cfdb-29b8-4a94-aa67-0b2ca2a50df2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
