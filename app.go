@@ -5,7 +5,6 @@ import (
 
 	"github.com/moriyoshi/gpui-go/client"
 	"github.com/moriyoshi/gpui-go/host"
-	"github.com/moriyoshi/gpui-go/scene"
 )
 
 type App struct {
@@ -31,8 +30,4 @@ func RunApp(appLogic func(app *App) error) error {
 	})
 
 	return err
-}
-
-func (A *App) openGpuiWindow(options client.WindowOptions, node *scene.Node) (*client.Window, error) {
-	return A.client.OpenWindow(A.context, options, node)
 }
